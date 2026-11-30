@@ -1,0 +1,31 @@
+{
+  "summary": "Tested the new AI Doctor feature end to end, plus a light regression check. Backend: 17/17 pytest pass. That is 5 new tests in test_ai_doctor.py plus the 12 from iteration 1. The new tests cover: a vague message gets needs_more_info=true with 1-2 en/ta questions; a detailed history gets home_care, otc_medicines, warning_signs and likely_conditions; a chest-pain red flag gets urgency=emergency; empty history gets 400; missing history gets 422. Frontend (live AI, manual input) all passed: patient Tamil input -> patient bubble with English translation -> ai-doctor-thinking -> AI Doctor bubble with ai-doctor-questions. A detailed Tanglish reply -> second bubble with home care, medicines, warnings and urgency badge ('See a doctor soon'), and no questions. The suggestions panel shows likely conditions, labs and meds. The toggle collapses and expands it. Apply adds labs to the ticket, opens the drawer and shows doctor-suggestions-applied, which stays after reload. Dismiss hides the panel. Patient view hides the panel and shows the AI bubble in 24px Tamil with Tamil list items. After reload the AI doctor bubbles are still there. A staff message does not trigger the AI doctor. The normal_consult, tanglish and emergency demos do not trigger it. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AiDoctorBubble urgency badge", "issue": "When the AI is only asking follow-up questions (needs_more_info=true), urgency falls back to 'routine', so the badge says 'Home care is fine' / 'வீட்டிலேயே கவனிக்கலாம்' before any triage has been done. This is misleading. Hide the badge, or show a neutral label such as 'Need more details', when needs_more_info is true. needs_more_info is not currently stored in msg.advice.", "selector": "[data-testid='ai-doctor-urgency']", "priority": "MEDIUM"},
+      {"component": "MicBar send while AI doctor is thinking", "issue": "manual-send-btn is disabled only by aiBusy, not by doctorBusy. A patient who sends a second message while the doctor is still thinking starts a second parallel askDoctor. The two replies can then arrive out of order or answer stale history.", "selector": "[data-testid='manual-send-btn']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Clinician feed", "issues": ["The doctor-suggestions-panel sits at the top of the feed, so in longer chats it scrolls out of view after each new AI reply. Consider making it sticky or placing it next to the latest AI bubble.", "The 10px grey disclaimer text in the AI bubble and panel has low contrast."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_ai_doctor.py", "/app/backend/tests/test_uyirotam_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Hide or neutralise the urgency badge on AI doctor bubbles where needs_more_info=true. Store needs_more_info in advice.",
+    "Disable send (or queue the message) while doctorBusy, to avoid parallel or out-of-order AI doctor replies",
+    "Optional: when applying suggestions, dedupe medications by name (labs are already deduped with a Set)"
+  ],
+  "critical_code_review_comments": [
+    "applySuggestion appends clinician medications with no dedupe. Applying after the doctor has already dictated the same drug creates duplicates.",
+    "askDoctor sends all messages, including demo and staff, as history. Only the last 14 are used, which is fine. Translated english is preferred over originalText, which is good.",
+    "Not verified in the UI: whether an AI doctor reply with urgency='emergency' turns on the emergency banner. The backend correctly returned 'emergency' for the chest-pain case."
+  ],
+  "updated_files": ["/app/backend/tests/test_ai_doctor.py"],
+  "success_rate": {"backend": "100%", "frontend": "100% of the requested flows (2 UX issues reported)"},
+  "seed_data_creation": "Browser runs created about 6 consultations through the app's New button (AI doctor test chats and demos). The backend AI doctor tests create no DB records.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "AI doctor replies take about 5-20s. Whether the clinician returns labs or meds varies between runs: the abdominal-pain case sometimes returns none, so the Apply button is absent. A 5-day fever with chills reliably returns labs. After Apply the drawer is open and blocks header clicks, so press Escape or use force. Demo test IDs: demo-normal_consult, demo-tanglish, demo-emergency."
+}

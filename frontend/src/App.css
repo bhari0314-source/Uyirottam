@@ -1,0 +1,60 @@
+.App {
+    min-height: 100vh;
+}
+
+/* ---- waveform bars ---- */
+@keyframes wave {
+    0%, 100% { transform: scaleY(0.25); }
+    50% { transform: scaleY(1); }
+}
+.wave-bar {
+    animation: wave 0.9s ease-in-out infinite;
+    transform-origin: center;
+}
+
+/* ---- pulsing mic / speaker glow ---- */
+@keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.45); }
+    70% { box-shadow: 0 0 0 18px rgba(13, 148, 136, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); }
+}
+.pulse-ring {
+    animation: pulse-ring 1.5s infinite;
+}
+
+@keyframes pulse-ring-red {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+    70% { box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+.pulse-ring-red {
+    animation: pulse-ring-red 1.2s infinite;
+}
+
+/* ---- message entrance ---- */
+@keyframes bubble-in {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.bubble-in {
+    animation: bubble-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---- speaker playing ---- */
+@keyframes speaker-glow {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+.speaker-active {
+    animation: speaker-glow 0.8s ease-in-out infinite;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+::selection {
+    background: #0d9488;
+    color: #ffffff;
+}

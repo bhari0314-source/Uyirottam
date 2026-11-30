@@ -1,0 +1,27 @@
+{
+  "summary": "Frontend-only test of the Tamil Advice Slip, using the live AI and a stubbed window.print. Everything requested passed. (1) Clinician view, speaker Patient, typed a detailed Tanglish abdominal-pain message. The AI Doctor bubble had home care, medicines (Antacid syrup 10 mL 1-1-1 After Food; Paracetamol 500 mg SOS After Food), warning signs and the print button. (2) In an earlier run the AI asked only follow-up questions. That bubble had no print button, in both clinician and patient view. On every bubble, the button showed up exactly when home care, medicines or warnings were present. (3) The popup, captured with expect_popup, had: the heading 'உயிரோட்டம் · உங்கள் மருத்துவ குறிப்பு'; the urgency pill (u-routine, 'வீட்டிலேயே கவனிக்கலாம்'); the Tamil reply; 'வீட்டில் செய்ய வேண்டியது' with Tamil items; 'மருந்து' with காலை/மதியம்/இரவு slot boxes using SVG icons (all 3 'on' for 1-1-1) and 'தேவைப்படும் போது மட்டும்' for the SOS medicine; 'சாப்பாட்டுக்கு பின்'; the red warn section 'இவை இருந்தால் உடனே மருத்துவமனை வாங்க' with Tamil warning signs; and the disclaimer footer. window.print was called after load. A screenshot of the rendered slip shows a large, clear, well-spaced layout. (4) In Patient view the button is present, opens the popup and calls print. (5) Replay on the AI bubble still works. There were no console or page errors. (6) The two fixes from iteration_2 are confirmed. A needs_more_info bubble shows 'Need a few more details' (and 'இன்னும் சில விவரம் தேவை' in patient view). manual-send-btn is disabled while ai-doctor-thinking shows, even with text typed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "tamilSlip Timing slot label", "issue": "Each active slot always says '<n> மாத்திரை' (tablet), even for liquids. For 'Antacid syrup 10 mL' the slip said '1 மாத்திரை' under காலை/மதியம்/இரவு. Patients could be misled. Use the dose (e.g. '10 mL') or a neutral word like 'முறை/அளவு' for non-tablet forms.", "selector": ".slot small", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix the slot unit label in tamilSlip.jsx Timing: do not hard-code 'மாத்திரை' for syrups or other liquids."
+  ],
+  "critical_code_review_comments": [
+    "The food mapping is binary: any value other than 'Before Food' becomes 'சாப்பாட்டுக்கு பின்'. Values like 'With Food' or 'Empty stomach' would be shown wrongly. Map them explicitly, or show nothing for unknown values.",
+    "Timing only handles 3-part codes (morning/afternoon/night). A 4-part code (e.g. 1-0-0-1) would silently drop the bedtime dose.",
+    "Not observed live: the 'off' slot styling, i.e. a 1-0-1 style code. The code path looks correct (parts[i] !== '0').",
+    "renderToStaticMarkup escapes the AI text, so document.write is XSS-safe."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "skipped (frontend only)", "frontend": "100% of the requested flows (1 content issue)"},
+  "seed_data_creation": "Browser runs created about 3 new consultations through the app's New button (TEST abdominal-pain chats).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The popup screenshot does not get saved by the tool. To screenshot the slip, grab pop.content() and use page.set_content(html) on the main page. Stub print with context.add_init_script('window.print=()=>{window.__printed=true}'). The detailed abdominal message sometimes gets advice straight away and sometimes a follow-up question first, so answer once if needed. Each browser_automation run is a fresh context, so the consult in localStorage is not carried over."
+}

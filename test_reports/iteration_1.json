@@ -1,0 +1,36 @@
+{
+  "summary": "Full E2E of Uyirotam. Backend: 12/12 pytest pass (ai/status, consultations CRUD + 404s, live ai/process for Tanglish patient + doctor Rx dictation, 422 validation). Frontend: header/AI Live badge, empty feed, all 5 demo scenarios, clarify flow, emergency banner + header toggle, Patient/Clinician view switch (Tamil 24px vs 16px), Replay buttons (no errors), drawer (symptoms/labs/meds with timing icons), Verify My Medicines modal with sun/moon icons, live AI manual input for both Patient and Doctor roles (ticket updated with CBC/LFT + Ondansetron 1-0-1), reload persistence, History list, New consult. One bug found and fixed: confirming the Low-Confidence demo clarify did not update the bubble.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "DELETE /api/consultations/{id}", "issue": "Returns 200 {ok:true} even when the id does not exist (no 404)."},
+      {"endpoint": "POST /api/consultations", "issue": "Each first visit (no localStorage) and each click on New creates an empty consultation, so History fills up with empty '0 messages' records (22 items after testing). Consider creating it lazily on the first message, or hiding empty ones."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "UyirotamApp.runDemo / confirmClarify", "issue": "FIXED: in the Low-Confidence demo the clarify modal got the raw step.msg, which has no id. confirmClarify matches on m.id, so after choosing an option the bubble kept showing 'Uncertain' with confidence 72%. It now passes the built makeMsg() object. Retested: the bubble shows 97% and '(confirmed: 2 days ...)', and the uncertain block is gone.", "selector": "[data-testid='clarify-option-0']", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Chat feed", "issues": ["Small grey timing code text ('1-0-0') and timestamps have low contrast. Minor."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_uyirotam_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional: return 404 from DELETE when the consultation is missing",
+    "Optional: avoid saving empty consultations to stop History clutter",
+    "Optional: escape AI text in printTicket's document.write HTML to prevent HTML injection"
+  ],
+  "critical_code_review_comments": [
+    "printTicket puts unescaped ticket fields (from AI or user dictation) into HTML",
+    "The 800ms debounced save means a reload within 0.8s of the last message loses it. Consider saving on beforeunload.",
+    "playbackFor logic is duplicated inside addMessage. Reuse playbackFor."
+  ],
+  "updated_files": ["/app/frontend/src/components/UyirotamApp.jsx", "/app/backend/tests/test_uyirotam_api.py"],
+  "success_rate": {"backend": "100%", "frontend": "100% after fix"},
+  "seed_data_creation": "Pytest TEST_ consultations were deleted by id. Browser runs left several empty or demo 'Consultation <date>' records, created through the app's New button and automatic creation.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "No auth. Run pytest tests/test_uyirotam_api.py (uses the configured xdist). Wait about 11s after the Normal Consult demo. Live AI responds in about 3-8s. The mic button is enabled in headless mode, but the manual input path was used."
+}

@@ -1,0 +1,37 @@
+{
+  "summary": "I reviewed the Docker files without running Docker (docker-compose.yml, both Dockerfiles and .dockerignore files, .env.example, DOCKER.md, README.md) and ran a regression check on the live preview. The compose file parses, the build contexts exist, and the backend CMD matches server.py. The frontend dev server settings work behind a localhost port mapping. The healthchecks are valid and the depends_on order is mongo healthy, then backend healthy, then frontend. The .env files are kept out of both images. I simulated the parts of a fresh build that I could: 1) The extra pip index serves emergentintegrations 0.2.2, and the whole requirements.txt resolves as wheels for Python 3.11 on Linux aarch64, including jq 1.10.0. So no build tools are needed on python:3.11-slim, even on Apple Silicon. 2) In a temp copy, `yarn install --frozen-lockfile` passes, so the lockfile matches package.json. The two private emergent npm tarballs download (HTTP 200). No installed package's engines field excludes Node 20.11, 20.19 or 22.12, and no package has a native build step. One HIGH risk: frontend/yarn.lock (and, for now, .env.example) has never been committed to git. If the user's copy comes from this repo, `COPY package.json yarn.lock ./` will fail. The live preview passes: the badge shows 'AI Live', /api/ai/status returns available:true, the Normal Consult demo opens the Hospital Portal Ticket drawer, and the existing pytest run passed 9 of 9 (AI tests excluded).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "docker_review_issues": [
+    {"file": "/app/frontend/Dockerfile + git", "issue": "frontend/yarn.lock is untracked: `git log --all -- frontend/yarn.lock` returns nothing and `git status` shows it as '??'. It is not gitignored, but the checkpoint commits have never included it, and backend/.env, frontend/.env and the new .env.example are also untracked. If the user gets the code from this git repo (for example Save to GitHub), `COPY package.json yarn.lock ./` fails with 'yarn.lock: not found', and `cp .env.example .env` in DOCKER.md fails as well.", "priority": "HIGH"},
+    {"file": "/app/.env.example", "issue": "The comment says the header shows \"AI off\", but the real badge text is 'AI key not set' (Header.jsx line 66 and DOCKER.md).", "priority": "LOW"},
+    {"file": "/app/frontend/Dockerfile", "issue": "node:20 reached end of life in April 2026. It still works (all engines fields allow it), but node:22-bookworm-slim is the supported LTS and every installed package's engines field allows 22.12.", "priority": "LOW"},
+    {"file": "/app/DOCKER.md", "issue": "Two things are not documented: (a) mongo:7 needs a CPU with AVX on x86, so very old laptops and some VMs crash the mongo container (mongo:4.4 is the fallback); (b) the CRA dev server needs roughly 1.5-2 GB of RAM, so Docker Desktop memory set below 2 GB can kill the build or start.", "priority": "LOW"}
+  ],
+  "verified_ok": [
+    "Backend: python:3.11-slim. pip uses --extra-index-url https://d33sy5i8bnduwe.cloudfront.net/simple/, which serves emergentintegrations-0.2.2 as a wheel and an sdist. CMD `uvicorn server:app --host 0.0.0.0 --port 8001` matches the `app` in server.py. load_dotenv on a missing .env does nothing, and MONGO_URL and DB_NAME come from compose.",
+    "Keyless mode, checked by reading the code: EMERGENT_LLM_KEY = os.environ.get(...,'').strip() (line 27). ai_status returns available:false (line 88). ai_process (line 215) and ai_doctor (line 290) return ok:false with reason ai_key_not_set. `${EMERGENT_LLM_KEY:-}` in compose turns a missing key into an empty string.",
+    "Healthchecks: mongo uses `mongosh --eval db.adminCommand('ping').ok`, and mongo:7 ships mongosh. The backend check uses python urllib on /api/, which returns 200 and raises an error (non-zero exit) when it fails.",
+    "Frontend: HOST=0.0.0.0, PORT=3000, `yarn start` runs `craco start`. CRA sets allowedHosts to 'all' when there is no proxy, so there is no host-check error. WDS_SOCKET_PORT=0 makes the HMR websocket use the browser's port, which also works with FRONTEND_PORT overrides. DISABLE_EMERGENT_OVERLAY=true and ENABLE_HEALTH_CHECK=false skip the optional plugins. The visual-edits plugin only reads NODE_ENV.",
+    "REACT_APP_BACKEND_URL is http://localhost:${BACKEND_PORT:-8001}, CORS_ORIGINS is '*', and mongo has no published port. The mongo_data named volume persists data, and `down -v` wipes it as documented.",
+    "The guide's labels match the UI: 'AI Live' / 'AI key not set', the History button, the five demo names, the 'Clinical & Rx Drawer' button, and Normal Consult."
+  ],
+  "test_report_links": ["/app/backend/tests/test_uyirotam_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "HIGH: Make sure frontend/yarn.lock reaches the user's repo. Either commit it explicitly, or make the Dockerfile tolerate a missing lockfile: `COPY package.json yarn.lock* ./` then `RUN if [ -f yarn.lock ]; then yarn install --frozen-lockfile --network-timeout 600000; else yarn install --network-timeout 600000; fi`. Mention the fallback in DOCKER.md.",
+    "HIGH: .env.example may not be pushed either, because every .env* file in this repo has stayed untracked. Add a fallback line to DOCKER.md: 'If .env.example is missing, create a file named .env containing EMERGENT_LLM_KEY=sk-emergent-...'.",
+    "LOW: In .env.example, change 'the header shows \"AI off\"' to 'the header shows \"AI key not set\"'.",
+    "LOW (optional): Switch the frontend base image to node:22-bookworm-slim, since Node 20 is end of life.",
+    "LOW (optional): Add notes to DOCKER.md Common problems: mongo:7 needs AVX (old CPUs can use image mongo:4.4), and set Docker Desktop memory to at least 2-4 GB."
+  ],
+  "critical_code_review_comments": [
+    "backend/requirements.txt includes dev-only tools (pytest, black, mypy, flake8, pandas, numpy). They resolve as wheels but make the image larger and the build slower. This is optional cleanup, not a blocker.",
+    "There is a stray /app/yarn.lock at the repo root (86 bytes, empty v1 lockfile). It is harmless, but it can confuse users."
+  ],
+  "updated_files": ["/app/test_reports/iteration_4.json"],
+  "success_rate": {"backend": "100% (9/9 regression tests, non-AI)", "frontend": "100% (live preview regression)"},
+  "seed_data_creation": "None. I tested by running the Normal Consult demo on the live preview, which may autosave a consultation the way previous iterations did.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Docker cannot run in this workspace. The lockfile and engines checks used a temp copy in /tmp/fe (a frozen yarn install with --ignore-scripts passed). The pip check used `pip download --only-binary=:all: --platform manylinux2014_aarch64 --python-version 3.11`, which passed. Live preview: AI Live, drawer test id prescription-drawer, demo buttons demo-<id>."
+}
