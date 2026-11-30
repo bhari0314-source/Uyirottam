@@ -88,10 +88,10 @@ These are the gaps I know about. I would rather list them than have you find the
 - A QR scan code based treatment can also be tried wherein the doctor knows the patient history without going through repeatedly and be known via the app
 
 ## Sample runs
--<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/fd4e3955-4934-49ce-8c17-a4db2bb1c5d5" />
--<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/4aa3ba78-1727-400e-84ca-347aa632a844" />
--<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/31fb0fa9-4f44-4193-a755-e3818b3db364" />
--<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/a404afa2-1106-4584-9233-0a12b51333ef" />
+- <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/fd4e3955-4934-49ce-8c17-a4db2bb1c5d5" />
+- <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/4aa3ba78-1727-400e-84ca-347aa632a844" />
+- <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/31fb0fa9-4f44-4193-a755-e3818b3db364" />
+- <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/a404afa2-1106-4584-9233-0a12b51333ef" />
 
 ## Stack
 React (Create React App + Tailwind) frontend, FastAPI backend, MongoDB. The frontend dev server proxies `/api` to the backend, so only port 3000 is needed.
