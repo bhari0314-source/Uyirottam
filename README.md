@@ -80,6 +80,15 @@ These are the gaps I know about. I would rather list them than have you find the
 - **Translation, extraction, AI Doctor:** one LLM called through the Emergent universal key. If it is slow, costly or down, the app falls back to the scripted demo flow and tells the user "AI key not set" or "AI processing failed".
 - **Storage:** MongoDB, run by Docker Compose.
 
+## Potential research directions
+- **At-home triage:** A potential at home medical assistant was tested but not built into the final product. If the user is in dire need they can assess what exactly they are going through to decide what they should do.
+- <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/4255bb0a-dc6b-463a-a9af-15817bfbea1f" />
+- <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/0779ba16-45ec-4bb1-80d4-e54638433bec" />
+- <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/647cc400-9e1e-4b91-8b5c-43077e294a76" />
+- A QR scan code based treatment can also be tried wherein the doctor knows the patient history without going through repeatedly and be known via the app
+
+
+
 ## Stack
 React (Create React App + Tailwind) frontend, FastAPI backend, MongoDB. The frontend dev server proxies `/api` to the backend, so only port 3000 is needed.
 
