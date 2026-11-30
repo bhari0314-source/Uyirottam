@@ -1,0 +1,6 @@
+Run these in your repo folder to remove leftover builder files, then commit:
+
+git rm -r --ignore-unmatch memory plan test_reports tests .screenshots .pytest_cache .ruff_cache backend/.pytest_cache
+git rm --ignore-unmatch test_result.md design_guidelines.json yarn.lock
+
+(Root yarn.lock is an empty 4-line file; frontend/yarn.lock is the real one and stays.)

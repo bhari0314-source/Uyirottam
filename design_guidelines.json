@@ -1,0 +1,156 @@
+{
+  "project_name": "Uyirotam (உயிரோட்டம்)",
+  "tagline": "Real-time clinical voice translator & bilingual prescription bridge",
+  "design_philosophy": {
+    "concept": "Bridging Rural Tamil Dialects & Multispecialty Clinical Oncology/Cardiology Care",
+    "archetype": "Accessible Healthcare & Clinical Precision",
+    "duality": "Patient Mode is warm, oversized, high-contrast, visual-pictorial with sun/moon icons and audio-first replay. Clinician Mode is high-density, structured, EHR-grade with diagnostic extraction, confidence indicators, and Tanglish disambiguation."
+  },
+  "colors": {
+    "primary_teal": "#0D9488",
+    "primary_teal_dark": "#0F766E",
+    "primary_teal_light": "#CCFBF1",
+    "primary_teal_surface": "#F0FDFA",
+    "slate_dark": "#0F172A",
+    "slate_card": "#1E293B",
+    "slate_muted": "#334155",
+    "slate_border": "#475569",
+    "white": "#FFFFFF",
+    "off_white_surface": "#F8FAFC",
+    "amber_alert": "#F59E0B",
+    "amber_light": "#FEF3C7",
+    "amber_border": "#FCD34D",
+    "red_emergency": "#EF4444",
+    "red_emergency_bg": "#FEF2F2",
+    "red_emergency_dark": "#991B1B",
+    "sun_morning_gold": "#EAB308",
+    "sun_afternoon_orange": "#F97316",
+    "moon_night_indigo": "#6366F1",
+    "confidence_high": "#10B981",
+    "confidence_medium": "#F59E0B",
+    "confidence_low": "#F43F5E"
+  },
+  "typography": {
+    "tamil_font_stack": "'Noto Sans Tamil', 'Mukta Malar', system-ui, sans-serif",
+    "english_font_stack": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    "mono_font_stack": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+    "hierarchy": {
+      "h1_title": "text-2xl sm:text-3xl font-bold tracking-tight",
+      "h2_section": "text-xl sm:text-2xl font-semibold",
+      "patient_dialogue_large": "text-xl sm:text-2xl font-medium leading-relaxed",
+      "clinician_term": "text-base sm:text-lg font-semibold",
+      "badge_caption": "text-xs font-semibold uppercase tracking-wider",
+      "medical_disclaimer": "text-xs text-slate-500 font-normal"
+    }
+  },
+  "key_features_and_views": {
+    "header": {
+      "title": "உயிரோட்டம் | Uyirotam",
+      "subtitle": "Clinical Voice Stream & Smart Prescription Bridge",
+      "patient_dialect_selector": [
+        "Tamil (Kongu / கோயம்புத்தூர்)",
+        "Tamil (Madurai / தென் தமிழ்)",
+        "Tamil (Chennai / சென்னை பேச்சு)",
+        "Tamil (Thanjavur / டெல்டா)",
+        "Tamil (Standard Colloquial / பொது பேச்சு)"
+      ],
+      "doctor_languages": ["English (Clinical)", "Hindi (हिन्दी)", "Malayalam (മലയാളം)"],
+      "emergency_triage_toggle": "Instant toggle for Critical Red Triage with audio siren warning, tachycardia alert, and priority dispatch tag",
+      "view_switcher": "Segmented toggle: 'Patient View' (நோயாளி காட்சி - Icon & Audio-First) vs 'Clinician View' (மருத்துவர் காட்சி - Diagnostic & EHR Ticket)"
+    },
+    "demo_simulator_bar": {
+      "scenarios": [
+        {
+          "id": "normal_consult",
+          "label": "Scenario 1: Routine Chest Pain (வழக்கமான பரிசோதனை)",
+          "description": "Patient speaks Kongu Tamil describing chest tightness; Doctor replies in English prescribing Sorbitrate and ECG.",
+          "type": "standard"
+        },
+        {
+          "id": "tanglish_input",
+          "label": "Scenario 2: Tanglish Parsing (சுகர் மாத்திரை ஸ்கிப்)",
+          "description": "Patient mixes English & Tamil ('Sugar tablet morning potalaam-nu...'). Engine disambiguates Metformin 500mg correctly.",
+          "type": "tanglish"
+        },
+        {
+          "id": "noisy_opd",
+          "label": "Scenario 3: Noisy OPD Ward (கூச்சல் எச்சரிக்கை)",
+          "description": "Triggers high-noise yellow banner (Tamil + English) and asks user to hold mic 5cm away.",
+          "type": "noise_alert"
+        },
+        {
+          "id": "low_confidence",
+          "label": "Scenario 4: Ambiguous Dosage (குறைந்த நம்பகத்தன்மை)",
+          "description": "Highlights uncertain word in amber underline, requests doctor 1-tap confirmation between 5mg vs 15mg.",
+          "type": "dosage_verify"
+        },
+        {
+          "id": "emergency_triage",
+          "label": "Scenario 5: Red Flag Triage (அவசர சிகிச்சை)",
+          "description": "Sudden breathlessness & crushing chest pain; flags triage RED, generates urgent referral ticket.",
+          "type": "emergency"
+        }
+      ]
+    },
+    "voice_stream_feed": {
+      "patient_bubble": {
+        "style": "bg-white border-2 border-teal-200 shadow-sm rounded-2xl p-5 hover:border-teal-400 transition-colors",
+        "elements": [
+          "Oversized Tamil text (18px - 22px)",
+          "Translated English sub-text with clinical tags",
+          "Audio Playback Speaker Button with glowing pulse when active (Web Speech API / Tone synthesized speech)",
+          "Confidence badge (e.g., 96% Acc. - Kongu Tamil)",
+          "Timestamp & Dialect detection badge"
+        ]
+      },
+      "clinician_bubble": {
+        "style": "bg-slate-900 text-white rounded-2xl p-5 border border-slate-800 shadow-md",
+        "elements": [
+          "English/Hindi clinical advice with medical dosage tags",
+          "High-contrast Tamil phonetic translation for patient playback",
+          "Audio Playback button in Tamil female/male voice",
+          "Extracted Clinical Entities pills (e.g. [Symptom: Dyspnea], [Rx: Atorvastatin 20mg])"
+        ]
+      }
+    },
+    "mic_dock": {
+      "layout": "Fixed or sticky bottom docking bar with backdrop glassmorphism",
+      "ptt_button": "Prominent round button (72px diameter) with glowing teal ring, push-to-talk state & active wave animation",
+      "waveform": "Live canvas or animated SVG audio spectrum with 24 responsive frequency bars",
+      "language_indicators": "Clear labels: 'Patient Speaking (தமிழ்)' vs 'Doctor Speaking (English/हिंदी)'",
+      "manual_input_fallback": "Quick keyboard input bar for when microphone is muted or in silent exam rooms"
+    },
+    "clinical_prescription_drawer": {
+      "symptoms_extracted": "Pills with severity and duration tags",
+      "lab_investigations": "Checklist with pre-marked fasting glucose, ECG, troponin-I",
+      "prescription_schedule": {
+        "visual_dosage_icons": {
+          "morning": "Sun icon (காலை - 8:00 AM) with breakfast indicator",
+          "afternoon": "Sun high icon (மதியம் - 1:30 PM) with food indicator",
+          "night": "Moon icon (இரவு - 9:00 PM) with bedtime indicator"
+        },
+        "food_relation": "உணவுக்கு முன் (Before food) / உணவுக்கு பின் (After food) pills",
+        "print_ticket_modal": "One-click Printable Bilingual Discharge / Prescription Slip with QR code"
+      }
+    },
+    "dosage_verification_screen": {
+      "modal_dialog": "High-visibility modal for confirming flagged dosages, showing extracted vs recommended thresholds",
+      "interactive_stepper": "Increment/decrement dosage with instant Tamil voice readback preview"
+    }
+  },
+  "image_urls": {
+    "doctor_consulting": "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTN8MHwxfHNlYXJjaHwxfHxkb2N0b3IlMjBjb25zdWx0YXRpb24lMjBjbGluaWN8ZW58MHx8fHwxNzk1OTU5ODQxfDA&ixlib=rb-4.1.0&q=85",
+    "prescription_pills": "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzF8MHwxfHNlYXJjaHwyfHxtZWRpY2luZSUyMHBpbGxzJTIwZG9zYWdlfGVufDB8fHx8MTc5NTk1OTg0MXww&ixlib=rb-4.1.0&q=85",
+    "elderly_patient_avatar": "https://images.unsplash.com/photo-1698465281093-9f09159733b9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHwxfHx0YW1pbCUyMG5hZHUlMjBob3NwaXRhbCUyMHBhdGllbnR8ZW58MHx8fHwxNzk1OTU5ODM3fDA&ixlib=rb-4.1.0&q=85"
+  },
+  "instructions_to_main_agent": [
+    "Build the complete application inside /app/frontend/src/App.js and modular components in /app/frontend/src/components/.",
+    "Implement real speech synthesis using browser `window.speechSynthesis` with Tamil voice fallback ('ta-IN') and English ('en-IN'/'en-US'), plus visual audio wave animation so user immediately hears spoken translation when clicking speaker buttons.",
+    "Provide a realistic Interactive Audio waveform simulator that animates smoothly while recording is active or when audio is replaying.",
+    "Dual-View Toggle: Give the user the power to switch between 'Patient Big Icon View' (focused on high-contrast Tamil cards, oversized audio buttons, pictorial medication cards) and 'Clinician View' (dense EHR summary, diagnostic pills, Tanglish transcription breakdown, lab order approvals).",
+    "Implement all 5 Demo Simulator scenarios in a top sticky quick-bar so judges/users can test normal consult, Tanglish parsing, noisy hospital OPD alert, low-confidence dosage amber check, and red emergency triage with 1 click.",
+    "All interactive elements MUST have explicit data-testid attributes (e.g. data-testid='mic-record-button', data-testid='patient-view-toggle', data-testid='replay-audio-btn', data-testid='emergency-triage-toggle', data-testid='dosage-verify-modal').",
+    "Do NOT use transparent backgrounds for modals, drawers, dropdowns or headers. Always use solid or frosted glass with minimum 90% opacity (e.g., bg-white/95 or bg-slate-900/95 with backdrop-blur-md).",
+    "Include the full visual dosage schedule with Morning (காலை), Afternoon (மதியம்), and Night (இரவு) icons along with 'Before Food' / 'After Food' clear badges."
+  ]
+}
