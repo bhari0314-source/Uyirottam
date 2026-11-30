@@ -22,6 +22,7 @@ services:
       DB_NAME: "uyirotam"
       CORS_ORIGINS: "*"
       EMERGENT_LLM_KEY: "${EMERGENT_LLM_KEY:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
     depends_on:
       mongo:
         condition: service_healthy
