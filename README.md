@@ -33,7 +33,7 @@ docker compose up --build
 - **Without a key** the mic still works: Chrome's built-in speech recognition transcribes the Tamil and shows the text, marked "AI key not set — not translated". The scripted demos show the full flow end to end.
 - **With a key** you get live translation, the AI Doctor and doctor suggestions. Copy `.env.example` to `.env`, then set:
   ```
-  EMERGENT_LLM_KEY=your-key
+  GEMINI_API_KEY=your-gemini-key   # or EMERGENT_LLM_KEY=your-emergent-key
   INSTALL_AI=1
   ```
   and run `docker compose up --build` again. The header changes to "AI Live".
