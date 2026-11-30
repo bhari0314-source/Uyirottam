@@ -1,4 +1,4 @@
-# Uyirotam (உயிரோட்டம்)
+# Uyirottam (உயிரோட்டம்)
 
 A voice-first clinical translator and prescription assistant for India. A rural Tamil-speaking patient talks; the doctor hears and reads clinical English (or Hindi / Malayalam), replies, and the patient hears Tamil back. Symptoms, lab tests and medicines are pulled out of the conversation into a ticket with sun/moon dosing icons.
 
