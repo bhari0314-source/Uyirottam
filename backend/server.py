@@ -25,6 +25,8 @@ client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY', '').strip()
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '').strip()
+HAS_AI_KEY = bool(GEMINI_API_KEY or EMERGENT_LLM_KEY)
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -80,13 +82,12 @@ def now_iso() -> str:
 # ----------------------------- Health -----------------------------
 @api_router.get("/")
 async def root():
-    return {"message": "Uyirotam API running", "ai_available": bool(EMERGENT_LLM_KEY)}
+    return {"message": "Uyirotam API running", "ai_available": HAS_AI_KEY}
 
 
 @api_router.get("/ai/status")
 async def ai_status():
-    return {"available": bool(EMERGENT_LLM_KEY)}
-
+    return {"available": HAS_AI_KEY}
 
 # ----------------------------- Consultations -----------------------------
 @api_router.post("/consultations")
@@ -209,28 +210,43 @@ def extract_json(raw: str) -> dict:
         raw = raw[start:end + 1]
     return json.loads(raw)
 
+async def call_llm(system_message: str, user_prompt: str, session_id: str) -> str:
+    if GEMINI_API_KEY:
+        import litellm
+        resp = await litellm.acompletion(
+            model="gemini/gemini-2.5-flash",
+            api_key=GEMINI_API_KEY,
+            messages=[
+                {"role": "system", "content": system_message},
+                {"role": "user", "content": user_prompt},
+            ],
+        )
+        return resp.choices[0].message.content
+
+    from emergentintegrations.llm.chat import LlmChat, UserMessage
+    chat = LlmChat(
+        api_key=EMERGENT_LLM_KEY,
+        session_id=session_id,
+        system_message=system_message,
+    ).with_model("openai", "gpt-5.4")
+    resp = await chat.send_message(UserMessage(text=user_prompt))
+    return resp if isinstance(resp, str) else str(resp)
+
 
 @api_router.post("/ai/process")
 async def ai_process(req: AIProcessRequest):
-    if not EMERGENT_LLM_KEY:
+    if not HAS_AI_KEY:
         return {"ok": False, "reason": "ai_key_not_set",
                 "message": "AI key not set — live translation is unavailable. Use the Demo Simulator."}
     try:
-        from emergentintegrations.llm.chat import LlmChat, UserMessage
-
-        chat = LlmChat(
-            api_key=EMERGENT_LLM_KEY,
-            session_id=req.session_id or str(uuid.uuid4()),
-            system_message=SYSTEM_PROMPT,
-        ).with_model("openai", "gpt-5.4")
-
-        resp = await chat.send_message(UserMessage(text=build_prompt(req)))
-        data = extract_json(resp if isinstance(resp, str) else str(resp))
+        raw = await call_llm(SYSTEM_PROMPT, build_prompt(req), req.session_id or str(uuid.uuid4()))
+        data = extract_json(raw)
         data["ok"] = True
         return data
     except Exception as exc:
         logger.exception("ai_process failed")
         return {"ok": False, "reason": "ai_error", "message": f"AI processing failed: {exc}"}
+
 
 
 class DoctorTurn(BaseModel):
@@ -287,25 +303,20 @@ def build_doctor_prompt(req: AIDoctorRequest) -> str:
 
 @api_router.post("/ai/doctor")
 async def ai_doctor(req: AIDoctorRequest):
-    if not EMERGENT_LLM_KEY:
+    if not HAS_AI_KEY:
         return {"ok": False, "reason": "ai_key_not_set", "message": "AI key not set — AI doctor is unavailable."}
     if not req.history:
         raise HTTPException(status_code=400, detail="history is required")
     try:
-        from emergentintegrations.llm.chat import LlmChat, UserMessage
-
-        chat = LlmChat(
-            api_key=EMERGENT_LLM_KEY,
-            session_id=f"doctor-{req.session_id or uuid.uuid4()}-{uuid.uuid4()}",
-            system_message=DOCTOR_SYSTEM,
-        ).with_model("openai", "gpt-5.4")
-        resp = await chat.send_message(UserMessage(text=build_doctor_prompt(req)))
-        data = extract_json(resp if isinstance(resp, str) else str(resp))
+        sid = f"doctor-{req.session_id or uuid.uuid4()}-{uuid.uuid4()}"
+        raw = await call_llm(DOCTOR_SYSTEM, build_doctor_prompt(req), sid)
+        data = extract_json(raw)
         data["ok"] = True
         return data
     except Exception as exc:
         logger.exception("ai_doctor failed")
         return {"ok": False, "reason": "ai_error", "message": f"AI doctor failed: {exc}"}
+
 
 
 app.include_router(api_router)
