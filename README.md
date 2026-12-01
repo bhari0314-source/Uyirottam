@@ -46,6 +46,9 @@ docker compose up --build
 - **Build stops for no clear reason:** give Docker at least 4 GB of memory.
 - More in [DOCKER.md](DOCKER.md).
 
+### Local run
+- https://www.youtube.com/watch?v=x7AmDAw4nPE ↗
+
 ## Known limitations
 
 These are the gaps I know about. I would rather list them than have you find them.
