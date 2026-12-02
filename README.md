@@ -76,7 +76,7 @@ These are the gaps I know about. I would rather list them than have you find the
 - **Docker runs the development server**, not an optimised production build, so startup is slow and the app is not tuned for load.
 - **A public live link, if given, is demo-mode only.** It is the frontend with no backend, so History and live AI are off there.
 - Single clinician and single patient per session. Not built for a busy outpatient department.
-- Tested on Chrome on Windows and in headless Chromium on Linux. Not tested on mobile browsers, tablets or screen readers.
+- Tested on Chrome on Windows, headless Chromium on Linux and on mobile browsers. Not tested on tablets or screen readers.
 
 ## What it depends on
 - **Speech recognition and playback:** the browser's built-in Web Speech API (no key needed, Chrome / Edge; Chrome sends the audio to Google for transcription). If it fails, the user can type Tamil / Tanglish instead.
